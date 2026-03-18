@@ -102,7 +102,11 @@ ${JSON.stringify(subjectSummary)}
 Return JSON only in the exact schema.
     `.trim()
 
-    const res = await generateJson({ systemHint, userPrompt })
+    const res = await generateJson({
+      systemHint,
+      userPrompt,
+      options: { maxOutputTokens: 700, temperature: 0.25, timeoutMs: 18000 },
+    })
     if (!res.ok) {
       pushToast({ title: 'AI error', message: res.error, variant: 'error' })
       setIsGenerating(false)

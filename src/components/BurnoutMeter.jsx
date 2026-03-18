@@ -9,85 +9,48 @@ function colorForScore(score) {
 export default function BurnoutMeter({ score }) {
   const s = clamp(Number(score) || 0, 0, 100)
   const label = riskLabel(s)
-  const stroke = colorForScore(s)
-
-  // Arc gauge from -180° to 0°.
-  const size = 240
-  const cx = size / 2
-  const cy = size / 2
-  const r = 92
-  const start = Math.PI
-  const end = 0
-  const angle = start + (end - start) * (s / 100)
-
-  const x = cx + r * Math.cos(angle)
-  const y = cy + r * Math.sin(angle)
-  const largeArc = s > 50 ? 1 : 0
-
-  const basePath = `M ${cx - r} ${cy} A ${r} ${r} 0 0 1 ${cx + r} ${cy}`
-  const valuePath = `M ${cx - r} ${cy} A ${r} ${r} 0 ${largeArc} 1 ${x} ${y}`
+  const col = colorForScore(s)
+  const needleDeg = -90 + (s / 100) * 180
 
   return (
     <div className="card cardGlow">
       <div className="cardBody">
-        <div className="row" style={{ alignItems: 'center' }}>
-          <div>
+        <div className="row" style={{ alignItems: 'flex-start' }}>
+          <div style={{ minWidth: 0 }}>
             <h3 className="cardTitle">Burnout risk</h3>
             <div className="subtitle" style={{ marginTop: 6 }}>
               {label}
             </div>
-          </div>
-          <div className="right" />
-          <div style={{ position: 'relative' }}>
-            <div
-              title="Score combines completion, skips, mood, and planned vs actual study minutes (last 7 days)."
-              style={{
-                position: 'absolute',
-                right: 0,
-                top: -6,
-                width: 34,
-                height: 34,
-                borderRadius: 12,
-                border: '1px solid rgba(232,230,225,0.12)',
-                background: 'rgba(22,25,32,0.55)',
-                display: 'grid',
-                placeItems: 'center',
-                color: 'rgba(232,230,225,0.85)',
-                cursor: 'help',
-                userSelect: 'none',
-              }}
-              aria-label="Help"
-            >
-              ?
+            <div className="spacer8" />
+            <div className="burnoutMeta">
+              <span className="badge">
+                <span className="muted">Score</span>
+                <span className="mono" style={{ color: 'rgba(232,230,225,0.92)' }}>
+                  {Math.round(s)}/100
+                </span>
+              </span>
+              <div className="burnoutHelp">
+                <button className="iconBtn" type="button" aria-label="How burnout is computed">
+                  ?
+                </button>
+                <div className="burnoutTooltip" role="tooltip">
+                  Score combines: completion %, consecutive skips, recent mood, and studied vs planned minutes (last 7
+                  days).
+                </div>
+              </div>
             </div>
-            <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`}>
-              <path d={basePath} stroke="rgba(232,230,225,0.12)" strokeWidth="14" fill="none" strokeLinecap="round" />
-              <path d={valuePath} stroke={stroke} strokeWidth="14" fill="none" strokeLinecap="round" />
-              <circle cx={x} cy={y} r="7" fill={stroke} />
-              <text
-                x="50%"
-                y="56%"
-                dominantBaseline="middle"
-                textAnchor="middle"
-                fill="rgba(232,230,225,0.92)"
-                fontSize="32"
-                fontWeight="800"
-                fontFamily="DM Sans, system-ui, sans-serif"
-              >
-                {Math.round(s)}
-              </text>
-              <text
-                x="50%"
-                y="72%"
-                dominantBaseline="middle"
-                textAnchor="middle"
-                fill="rgba(232,230,225,0.65)"
-                fontSize="12"
-                fontFamily="DM Sans, system-ui, sans-serif"
-              >
-                score / 100
-              </text>
-            </svg>
+          </div>
+
+          <div className="right" />
+
+          <div className="burnoutGauge" style={{ ['--needleDeg']: `${needleDeg}deg`, ['--riskColor']: col }}>
+            <div className="burnoutSegments" aria-hidden="true">
+              <div className="burnoutSeg burnoutSegLow" />
+              <div className="burnoutSeg burnoutSegMid" />
+              <div className="burnoutSeg burnoutSegHigh" />
+            </div>
+            <div className="burnoutNeedle" aria-hidden="true" />
+            <div className="burnoutCenter" aria-hidden="true" />
           </div>
         </div>
       </div>

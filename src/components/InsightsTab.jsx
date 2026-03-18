@@ -139,7 +139,11 @@ Also: if no plan exists yet, assume next 3 days should focus on recovery, light 
 Return JSON in the schema.
     `.trim()
 
-    const res = await generateJson({ systemHint, userPrompt })
+    const res = await generateJson({
+      systemHint,
+      userPrompt,
+      options: { maxOutputTokens: 650, temperature: 0.3, timeoutMs: 20000 },
+    })
     if (!res.ok) {
       pushToast({ title: 'AI error', message: res.error, variant: 'error' })
       setIsLoadingAI(false)
